@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>collabora-update.sh – Ablauf</title>
+<!-- Composition pattern: THE BIG OBJECT (blueprint) – the server drawing with both
+     containers dominates; the story path is the dashed callback line and the
+     numbered check/step rail along the bottom. Canvas 1280x900. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+svg { display: block; }
+:root {
+  --bg:#123A66; --bg-2:#0D3054;
+  --line:#D8E8F8; --line-soft:rgb(216 232 248 / 0.45);
+  --ink:#EAF2FB; --ink-muted:#9FB8D4;
+  --chart-1:#3E9BD6; --chart-2:#B8860B; --chart-3:#C75B9B; --chart-4:#6F9436;
+  --de-emphasis:#2A537F;
+  --font-display:'Saira Condensed',sans-serif; --font-body:'IBM Plex Mono',monospace;
+}
+html, body { background: var(--bg); }
+body { width:1280px; font-family:var(--font-body); color:var(--ink); }
+.canvas { position:relative; width:1280px; height:900px; overflow:hidden; background:var(--bg); }
+.grid-bg { position:absolute; inset:0; opacity:.22; background-image:
+  linear-gradient(var(--line-soft) 1px, transparent 1px),
+  linear-gradient(90deg, var(--line-soft) 1px, transparent 1px);
+  background-size:40px 40px; }
+.vignette { position:absolute; inset:0; background:radial-gradient(ellipse at 45% 45%, transparent 55%, rgb(13 48 84 / .55) 100%); }
+.frame { position:absolute; inset:12px; border:2px solid var(--line); }
+.frame::after { content:""; position:absolute; inset:5px; border:1px solid var(--line-soft); }
+svg.drawing { position:absolute; inset:0; }
+
+.kicker { position:absolute; left:56px; top:44px; font:500 14px/1 var(--font-body); letter-spacing:.12em; color:var(--ink-muted); }
+h1 { position:absolute; left:56px; top:70px; font:700 60px/.95 var(--font-display); text-transform:uppercase; letter-spacing:.04em; white-space:nowrap; }
+.sub { position:absolute; left:56px; top:142px; font:400 16px/1.5 var(--font-body); color:var(--ink); white-space:nowrap; }
+.hero { position:absolute; left:898px; top:40px; display:flex; align-items:center; gap:18px; }
+.hero b { font:700 140px/.9 var(--font-display); }
+.hero span { font:500 16px/1.4 var(--font-body); white-space:nowrap; }
+
+.titleblock { position:absolute; left:980px; top:716px; width:244px; background:var(--bg-2); border:2px solid var(--line); outline:1px solid var(--line-soft); outline-offset:3px; transform:rotate(-1.2deg); }
+.titleblock div { display:flex; font:400 13px/1 var(--font-body); border-bottom:1px solid var(--line-soft); }
+.titleblock div:last-child { border-bottom:0; }
+.titleblock i { font-style:normal; width:66px; padding:8px; color:var(--ink-muted); border-right:1px solid var(--line-soft); }
+.titleblock u { text-decoration:none; padding:8px; white-space:nowrap; }
+
+/* svg text classes */
+.t-box   { font:600 22px var(--font-display); letter-spacing:.04em; fill:var(--ink); text-transform:uppercase; }
+.t-name  { font:600 22px var(--font-display); letter-spacing:.03em; fill:var(--ink); }
+.t-ann   { font:400 13px var(--font-body); fill:var(--ink-muted); }
+.t-lab   { font:500 13px var(--font-body); fill:var(--ink); }
+.t-num   { font:600 14px var(--font-body); fill:var(--ink); }
+.t-cap   { font:500 13px var(--font-body); fill:var(--ink-muted); letter-spacing:.04em; }
+.ko      { fill:var(--bg); }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="grid-bg"></div>
+  <div class="vignette"></div>
+  <div class="frame"></div>
+
+  <svg class="drawing" width="1280" height="900" viewBox="0 0 1280 900">
+    <defs>
+      <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 z" fill="#D8E8F8"/>
+      </marker>
+      <marker id="arr-brass" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 z" fill="#B8860B"/>
+      </marker>
+      <marker id="arr-mag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 z" fill="#C75B9B"/>
+      </marker>
+      <pattern id="hatch-blue" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <rect width="7" height="7" fill="#0D3054"/><rect width="2" height="7" fill="#3E9BD6"/>
+      </pattern>
+      <pattern id="hatch-brass" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <rect width="7" height="7" fill="#0D3054"/><rect width="2" height="7" fill="#B8860B"/>
+      </pattern>
+    </defs>
+
+    <!-- registration crosses -->
+    <g stroke="rgb(216 232 248 / .45)" stroke-width="1">
+      <path d="M36 28 v20 M26 38 h20"/><path d="M1244 852 v20 M1234 862 h20"/><path d="M36 852 v20 M26 862 h20"/>
+    </g>
+
+    <!-- ===== server frame ===== -->
+    <rect x="480" y="232" width="744" height="418" fill="rgb(13 48 84 / .35)" stroke="#D8E8F8" stroke-width="1.25" stroke-dasharray="10 6"/>
+    <rect class="ko" x="496" y="222" width="270" height="20"/>
+    <text class="t-cap" x="504" y="237">SERVER · UBUNTU LTS · DOCKER</text>
+    <text class="t-ann" x="550" y="270">Vorher geprüft: 2048 MB Platte, 1024 MB RAM frei</text>
+
+    <!-- ===== Nextcloud ===== -->
+    <rect x="60" y="300" width="170" height="120" fill="#0D3054" stroke="#D8E8F8" stroke-width="2.5"/>
+    <path d="M60 322 h170" stroke="#D8E8F8" stroke-width="1.25"/>
+    <circle cx="74" cy="311" r="3" fill="#D8E8F8"/><circle cx="86" cy="311" r="3" fill="none" stroke="#D8E8F8"/><circle cx="98" cy="311" r="3" fill="none" stroke="#D8E8F8"/>
+    <text class="t-box" x="145" y="368" text-anchor="middle">Nextcloud</text>
+    <text class="t-ann" x="145" y="394" text-anchor="middle">App richdocuments</text>
+
+    <!-- ===== reverse proxy ===== -->
+    <rect x="320" y="305" width="130" height="80" fill="#0D3054" stroke="#D8E8F8" stroke-width="2.5"/>
+    <text class="t-box" x="385" y="340" text-anchor="middle" style="font-size:20px">Reverse</text>
+    <text class="t-box" x="385" y="364" text-anchor="middle" style="font-size:20px">Proxy</text>
+    <text class="t-ann" x="385" y="408" text-anchor="middle">wartet bis 120 s</text>
+
+    <path d="M230 345 H318" stroke="#D8E8F8" stroke-width="1.25" marker-end="url(#arr)"/>
+    <text class="t-ann" x="275" y="335" text-anchor="middle">wopi_url</text>
+    <path d="M450 345 H548" stroke="#D8E8F8" stroke-width="1.25" marker-end="url(#arr)"/>
+
+    <!-- ===== old container ===== -->
+    <rect x="550" y="290" width="240" height="110" fill="#0D3054" stroke="#D8E8F8" stroke-width="2.5"/>
+    <rect x="550" y="290" width="40" height="110" fill="url(#hatch-blue)" stroke="#D8E8F8" stroke-width="1.25"/>
+    <text class="t-name" x="606" y="332">collabora</text>
+    <text class="t-lab" x="606" y="356">ALT · läuft weiter</text>
+    <text class="t-ann" x="606" y="380">127.0.0.1:9980</text>
+
+    <!-- ===== probe container ===== -->
+    <rect x="550" y="480" width="240" height="110" fill="#0D3054" stroke="#D8E8F8" stroke-width="2.5"/>
+    <rect x="550" y="480" width="40" height="110" fill="url(#hatch-brass)" stroke="#D8E8F8" stroke-width="1.25"/>
+    <text class="t-name" x="606" y="522">collabora-probe</text>
+    <text class="t-lab" x="606" y="546">NEU · Probestart</text>
+    <text class="t-ann" x="606" y="570">127.0.0.1:19980–19999</text>
+
+    <!-- swap arrow -->
+    <path d="M670 478 V404" stroke="#D8E8F8" stroke-width="2.5" marker-end="url(#arr)"/>
+    <text class="t-lab" x="688" y="436">Tausch erst nach</text>
+    <text class="t-lab" x="688" y="455">bestandenem Test</text>
+
+    <!-- dimension line: health timeout -->
+    <path d="M552 614 H788" stroke="#D8E8F8" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
+    <path d="M550 596 v26 M790 596 v26" stroke="#D8E8F8" stroke-width="1"/>
+    <rect x="596" y="604" width="148" height="20" fill="#113358"/>
+    <text class="t-lab" x="670" y="619" text-anchor="middle">Startzeit ≤ 180 s</text>
+
+    <!-- ===== images ===== -->
+    <rect x="960" y="290" width="230" height="80" fill="none" stroke="#D8E8F8" stroke-width="1.25" stroke-dasharray="5 4"/>
+    <text class="t-name" x="975" y="324" style="font-size:20px">collabora/code</text>
+    <text class="t-ann" x="975" y="350">:rollback · altes Image</text>
+    <path d="M792 330 H958" stroke="#D8E8F8" stroke-width="1.25" marker-end="url(#arr)"/>
+    <text class="t-ann" x="875" y="320" text-anchor="middle">docker tag</text>
+
+    <rect x="960" y="480" width="230" height="80" fill="none" stroke="#D8E8F8" stroke-width="1.25" stroke-dasharray="5 4"/>
+    <text class="t-name" x="975" y="514" style="font-size:20px">collabora/code</text>
+    <text class="t-ann" x="975" y="540">:latest · neues Image</text>
+    <path d="M958 535 H792" stroke="#D8E8F8" stroke-width="1.25" marker-end="url(#arr)"/>
+    <text class="t-ann" x="875" y="525" text-anchor="middle">docker run</text>
+    <path d="M1075 618 V562" stroke="#D8E8F8" stroke-width="1.25" marker-end="url(#arr)"/>
+    <text class="t-ann" x="1075" y="637" text-anchor="middle">docker pull · 3 Versuche</text>
+
+    <!-- ===== story path: callback test ===== -->
+    <path d="M548 535 H145 V424" fill="none" stroke="#B8860B" stroke-width="2.5" stroke-dasharray="9 6" marker-end="url(#arr-brass)"/>
+    <circle cx="548" cy="535" r="4" fill="#B8860B"/>
+    <text class="t-lab" x="180" y="523">Rückruf-Test · wopiAccessCheck</text>
+    <text class="t-ann" x="180" y="558">Erreicht Collabora die Nextcloud?</text>
+
+    <!-- ===== bottom rail: 7 checks + 4 steps ===== -->
+    <path d="M80 770 H912" stroke="#D8E8F8" stroke-width="1.25"/>
+    <g>
+      <g fill="#6F9436" stroke="#D8E8F8" stroke-width="2">
+        <circle cx="80" cy="770" r="16"/><circle cx="162" cy="770" r="16"/><circle cx="244" cy="770" r="16"/>
+        <circle cx="326" cy="770" r="16"/><circle cx="408" cy="770" r="16"/><circle cx="490" cy="770" r="16"/><circle cx="572" cy="770" r="16"/>
+      </g>
+      <g class="t-num" text-anchor="middle">
+        <text x="80" y="775">1</text><text x="162" y="775">2</text><text x="244" y="775">3</text><text x="326" y="775">4</text>
+        <text x="408" y="775">5</text><text x="490" y="775">6</text><text x="572" y="775">7</text>
+      </g>
+      <g class="t-lab" text-anchor="middle">
+        <text x="80" y="810">Server</text><text x="162" y="810">Nextcloud</text><text x="244" y="810">Container</text>
+        <text x="326" y="810">Zustand</text><text x="408" y="810">Image</text><text x="490" y="810">Probelauf</text><text x="572" y="810">Log</text>
+      </g>
+    </g>
+    <!-- gate -->
+    <path d="M622 748 V792" stroke="#D8E8F8" stroke-width="2.5"/>
+    <text class="t-cap" x="622" y="738" text-anchor="middle">0 FEHLER</text>
+    <!-- steps -->
+    <g fill="#B8860B" stroke="#D8E8F8" stroke-width="2">
+      <rect x="656" y="754" width="32" height="32"/><rect x="736" y="754" width="32" height="32"/>
+      <rect x="816" y="754" width="32" height="32"/><rect x="896" y="754" width="32" height="32"/>
+    </g>
+    <g class="t-num" text-anchor="middle">
+      <text x="672" y="775">1</text><text x="752" y="775">2</text><text x="832" y="775">3</text><text x="912" y="775">4</text>
+    </g>
+    <g class="t-lab" text-anchor="middle">
+      <text x="672" y="810">Stoppen</text><text x="752" y="810">Starten</text><text x="832" y="810">Testen</text><text x="912" y="810">Aufräumen</text>
+    </g>
+    <!-- rollback arc -->
+    <path d="M832 750 C 832 696, 672 696, 672 750" fill="none" stroke="#C75B9B" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#arr-mag)"/>
+    <rect x="678" y="676" width="148" height="20" fill="#123A66"/>
+    <text class="t-lab" x="752" y="691" text-anchor="middle">Fehler → Rollback</text>
+
+    <!-- brackets -->
+    <path d="M64 826 v6 H588 v-6" fill="none" stroke="rgb(216 232 248 / .45)" stroke-width="1"/>
+    <text class="t-cap" x="64" y="852">VORABPRÜFUNG · am laufenden Dienst ändert sich nichts</text>
+    <path d="M656 826 v6 H946 v-6" fill="none" stroke="rgb(216 232 248 / .45)" stroke-width="1"/>
+    <text class="t-cap" x="656" y="852">UPDATE · kurze Ausfallzeit</text>
+  </svg>
+
+  <div class="kicker">NEXTCLOUD · COLLABORA CODE · DOCKER</div>
+  <h1>Erst prüfen. Dann tauschen.</h1>
+  <p class="sub">collabora-update.sh aktualisiert den Collabora-Container für Nextcloud:<br>mit Vorabprüfung, Probestart und automatischem Rollback.</p>
+
+  <div class="hero"><b data-hero>7</b><span>Prüfungen, bevor<br>irgendetwas<br>umgestellt wird</span></div>
+
+  <div class="titleblock">
+    <div><i>TITEL</i><u>collabora-update.sh</u></div>
+    <div><i>TYP</i><u>Bash-Skript</u></div>
+    <div><i>LIZENZ</i><u>MIT</u></div>
+    <div><i>QUELLE</i><u>Skript-Quelltext</u></div>
+  </div>
+</div>
+</body>
+</html>
