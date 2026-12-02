@@ -59,6 +59,8 @@ sudo collabora-update.sh --check
 sudo collabora-update.sh
 ```
 
+Das Log jedes Laufs liegt unter `/var/log/collabora-update.log`.
+
 > [!TIP]
 > Beginne immer mit `--check`. Das Log zeigt, welche Adressen und Einstellungen die Automatik gefunden hat. Nur wenn dort etwas Falsches steht, musst du oben im Skript Werte eintragen.
 
@@ -251,7 +253,24 @@ Ohne Terminal und ohne `--yes` bricht das Skript ab, statt auf eine Antwort zu w
 
 ## Log und Exit-Codes
 
-Alle Ausgaben landen zusätzlich in `/var/log/collabora-update.log`. Beim ersten Update legt das Skript eine Logrotate-Regel an (monatlich, zwölf Dateien, komprimiert).
+Alle Ausgaben erscheinen im Terminal und werden zusätzlich an die Logdatei angehängt. Das Log liegt im Verzeichnis **`/var/log/`**:
+
+| Datei | Inhalt |
+|---|---|
+| `/var/log/collabora-update.log` | Aktuelles Log aller Läufe (Prüfungen, Updates, Rollbacks) |
+| `/var/log/collabora-update.log.1.gz` bis `.12.gz` | Ältere Logs, monatlich rotiert und komprimiert, zwölf Monate lang |
+| `/etc/logrotate.d/collabora-update` | Logrotate-Regel, die das Skript beim ersten Update anlegt |
+| `/run/lock/collabora-update.lock` | Sperrdatei gegen parallele Läufe |
+
+```bash
+# Letzten Lauf ansehen
+sudo tail -n 100 /var/log/collabora-update.log
+
+# Nur Fehler und Warnungen
+sudo grep -E '\[(FEHLER|ERROR|WARN )\]' /var/log/collabora-update.log
+```
+
+Einen anderen Ablageort stellst du über `LOG_FILE` im Konfigurationsblock des Skripts ein; das Verzeichnis wird bei Bedarf angelegt.
 
 ```text
 2026-12-02 04:00:01 [INFO ] === VORABPRÜFUNG (am laufenden Collabora wird nichts verändert) ===
